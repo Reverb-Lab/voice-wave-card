@@ -450,6 +450,13 @@
   }
 
   .dna-input-wrap {
+    flex: 0 0 auto;
+    width: 100%;
     flex-wrap: wrap;
+  }
+
+  .dna-input {
+    flex: 1 1 100%;
+    min-width: 0;
   }
 }
