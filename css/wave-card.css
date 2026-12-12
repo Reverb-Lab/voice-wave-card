@@ -1,0 +1,455 @@
+/* wave-card.css — voice-wave-card 固有の 3D Cover Flow カルーセル・素材ドロップ・8軸カスタムパネル・DNA共有・書き出し進捗のスタイル定義 */
+
+/* ── ブラウザ推奨ガイドバー ── */
+.compat-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: nowrap;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.compat-banner--warn {
+  border-color: var(--signal-warn-border);
+  background: var(--signal-warn-bg);
+}
+
+/* ── 2素材ドロップ ＋ デモ3秒起動グリッド ── */
+.media-upload-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(240px, 0.92fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.demo-launch-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--highlight-specular);
+}
+
+.demo-launch-panel h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.demo-launch-panel p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+/* ── 解析結果＆抽出カラーパレット帯 ── */
+.analysis-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-glass);
+  font-size: 12.5px;
+}
+
+.swatch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.color-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+/* ── 第1層：3D Cover Flow ステージ ── */
+.coverflow-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.combo-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-blue-soft);
+  border: 1px solid var(--border-selection);
+  color: var(--accent-blue);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.coverflow-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 410px;
+  padding: 14px 0 18px;
+  overflow: hidden;
+  perspective: 1200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coverflow-track {
+  position: relative;
+  width: 100%;
+  height: 380px;
+  transform-style: preserve-3d;
+}
+
+.coverflow-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(330px, 76vw);
+  border-radius: 22px;
+  padding: 12px;
+  background: var(--glass-surface-strong);
+  border: 1.5px solid var(--border-glass);
+  box-shadow: var(--shadow-float), var(--highlight-specular);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.45s var(--ease-spring), opacity 0.35s ease, filter 0.35s ease, border-color 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 3D配置（左・中央・右の遠近位置） */
+.coverflow-card[data-offset="0"] {
+  transform: translate3d(-50%, -50%, 40px) scale(1);
+  z-index: 5;
+  opacity: 1;
+  border-color: var(--border-selection);
+}
+
+.coverflow-card[data-offset="-1"] {
+  transform: translate3d(calc(-50% - 255px), -50%, -95px) rotateY(22deg) scale(0.84);
+  z-index: 3;
+  opacity: 0.78;
+  filter: saturate(0.88);
+}
+
+.coverflow-card[data-offset="1"] {
+  transform: translate3d(calc(-50% + 255px), -50%, -95px) rotateY(-22deg) scale(0.84);
+  z-index: 3;
+  opacity: 0.78;
+  filter: saturate(0.88);
+}
+
+.coverflow-card-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 256px;
+  border-radius: 15px;
+  background: var(--glass-inset);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.coverflow-card canvas {
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.coverflow-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.coverflow-card-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.coverflow-card-sub {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Cover Flow 操作・ガチャ行 ── */
+.coverflow-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.coverflow-nav-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gacha-action-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Text Reveal アニメーション（ガチャ更新時に文字が心地よく現れる） */
+.text-reveal {
+  animation: textRevealPop 0.38s var(--ease-spring);
+}
+
+@keyframes textRevealPop {
+  from { opacity: 0.25; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── 第2層：基本テキスト・比率・8軸カスタムパネル ── */
+.basic-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-group label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.glass-input,
+.glass-select {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--glass-surface-strong);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-input:focus,
+.glass-select:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px var(--accent-blue-soft);
+}
+
+.ratio-sensitivity-row {
+  display: grid;
+  grid-template-columns: auto minmax(180px, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--glass-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+/* 折りたたみ式 8軸カスタムパネル */
+.axes-details {
+  margin-top: 14px;
+  border-radius: 16px;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-glass);
+  padding: 12px 14px;
+}
+
+.axes-details summary {
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--accent-blue);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.axes-details summary > span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.axes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+/* ── DNA コード共有バー ── */
+.dna-share-bar {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--glass-inset);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dna-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.dna-input-wrap .btn-magnetic {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dna-input {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  font-weight: 800;
+  min-width: 170px;
+}
+
+/* ── 書き出し進捗＆ダウンロードカード ── */
+.export-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.export-progress-wrap {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-glass);
+}
+
+.export-bar-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--track-bg);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.export-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: var(--accent-gradient);
+  transition: width 0.2s ease;
+}
+
+.player-mini-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 390px モバイル最適化（横はみ出しゼロ） ── */
+@media (max-width: 860px) {
+  .media-upload-grid,
+  .ratio-sensitivity-row,
+  .basic-edit-grid,
+  .axes-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .coverflow-viewport {
+    min-height: 382px;
+  }
+
+  .coverflow-track {
+    height: 362px;
+  }
+
+  .coverflow-card {
+    width: min(272px, 76vw);
+  }
+
+  .coverflow-card[data-offset="-1"] {
+    transform: translate3d(calc(-50% - 122px), -50%, -100px) rotateY(20deg) scale(0.76);
+  }
+
+  .coverflow-card[data-offset="1"] {
+    transform: translate3d(calc(-50% + 122px), -50%, -100px) rotateY(-20deg) scale(0.76);
+  }
+
+  .coverflow-card-canvas-wrap {
+    height: 224px;
+  }
+
+  .coverflow-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .coverflow-nav-pills,
+  .gacha-action-group {
+    justify-content: center;
+  }
+
+  .dna-share-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dna-input-wrap {
+    flex-wrap: wrap;
+  }
+}
