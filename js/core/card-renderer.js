@@ -72,7 +72,7 @@ export function renderCardFrame(ctx, width, height, params) {
     avatarImage = null,
     artistName = "立花 律",
     roleTitle = "声優 / ナレーター",
-    quoteText = "「朝の澄んだ空気の中で、声の物語を届けます。」"
+    quoteText = "「静かに、だが力強く響く音色は、人の心を大海原へと誘う船のよう。」"
   } = params;
 
   const palette = style.palette;
@@ -508,7 +508,11 @@ function drawFramedAvatar(ctx, rect, unit, frameId, avatarImage, palette, t, sam
       : Math.max(w / iw, h / ih);
     const dw = iw * scale;
     const dh = ih * scale;
-    ctx.drawImage(avatarImage, cx - dw / 2, cy - dh / 2 + floatOffset, dw, dh);
+    // 縦長の公式立ち絵を切り抜き枠へ収める際は、顔や目が中央より上に配置されるため少し上基準（16%）に寄せる
+    const offsetY = frameId !== "floating-cutout" && dh > h
+      ? y - (dh - h) * 0.16
+      : cy - dh / 2;
+    ctx.drawImage(avatarImage, cx - dw / 2, offsetY + floatOffset, dw, dh);
   } else {
     const g = ctx.createLinearGradient(x, y, x + w, y + h);
     g.addColorStop(0, palette.accent);

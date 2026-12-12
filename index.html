@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <title>voice-wave-card | ボイスサンプル波形動画メーカー（完全無料・ブラウザ完結）</title>
   <meta name="description" content="音声と立ち絵を入れるだけで、7,962万通り超の組み合わせからあなたに合う波形動画カード3案をCover Flow即表示。H.264 MP4書き出しまで外部通信ゼロで完結する無料OSSツール。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233b82f6'/%3E%3Cpath d='M16 36v-8m8 14V22m8 26V16m8 26V22m8 14v-8' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -33,16 +33,26 @@
             <span class="dot-green"></span>
           </div>
           <div class="brand-titles">
-            <div class="brand-kicker">Reverb Lab Open Source Studio</div>
-            <h1 class="brand-title">voice-wave-card — 声×立ち絵 波形動画メーカー</h1>
-            <p class="brand-subtitle">音声と立ち絵を落とすだけでおすすめ3案を即生成。7,962万通りガチャ＆ブラウザ完結MP4書き出し対応</p>
+            <div class="brand-title-row">
+              <h1 class="brand-title">voice-wave-card</h1>
+              <span class="brand-tag">波形動画メーカー</span>
+            </div>
           </div>
         </div>
 
         <div class="topbar-actions">
-          <span class="privacy-pill" title="connect-src 'none' により音声・立ち絵は一切外部へ送信されません">
+          <span class="privacy-pill">
             <span class="privacy-dot" aria-hidden="true"></span>
-            外部送信ゼロ・ローカル完結
+            外部送信ゼロ
+            <button
+              type="button"
+              class="info-tip-btn"
+              aria-label="ローカル完結のしくみ"
+              data-tip-tag="プライバシー保護"
+              data-tip-title="音声も立ち絵も端末の外へ出しません"
+              data-tip-body="デザイン生成もH.264 MP4動画の書き出しも、すべてブラウザの中だけで動きます。CSP（connect-src 'self'）により外部通信を遮断済みです。"
+              data-tip-points="素材のサーバーアップロード一切なし|サンプル素材のみ同一サイト内から読込|登録不要・完全無料OSS（MIT）"
+            >ⓘ</button>
           </span>
           <button id="btn-theme-switch" type="button" class="theme-switch" aria-label="ライト／ダークテーマを切り替える">
             <span id="theme-switch-orb" class="theme-switch-orb" aria-hidden="true">☀</span>
@@ -73,22 +83,21 @@
         </nav>
 
         <div class="main-column">
-          <!-- ブラウザ推奨環境＆WebCodecs動作チェックバー -->
-          <div id="compat-banner" class="compat-banner" role="status">
-            <div>
-              <strong>推奨動作環境：PC Chrome / Edge / 最新 Safari</strong>
-              <span id="compat-status-text"> — ブラウザの動画エンジン（WebCodecs）を確認しています…</span>
-            </div>
-            <button type="button" class="info-tip-btn" data-tip="WebCodecsはブラウザに内蔵された高速な動画工場です。対応ブラウザなら待ち時間短めでSNS向けMP4を作れ、未対応環境でも互換モードへ自動切替します。">ⓘ</button>
-          </div>
-
-          <!-- Step 1: 音声＋立ち絵ドロップ ＆ デモ3秒体験 -->
+          <!-- Step 1: 音声＋立ち絵ドロップ ＆ 実声×公式アバター3秒体験 -->
           <section id="section-upload" class="glass-card selection-anchor">
             <div class="section-head">
               <div class="section-title-wrap">
                 <span class="section-step-badge">STEP 1</span>
-                <h2 class="section-title">音声と立ち絵を入れる（または1クリックで3秒体験）</h2>
-                <button type="button" class="info-tip-btn" data-tip="音声は声の高さやテンポを、立ち絵はキャラクターの代表的な色を自動で読み取って、似合うデザイン3案を作ります。">ⓘ</button>
+                <h2 class="section-title">素材を入れる</h2>
+                <button
+                  type="button"
+                  class="info-tip-btn"
+                  aria-label="Step 1の使い方と自動解析の解説"
+                  data-tip-tag="STEP 1 ガイド"
+                  data-tip-title="声の特徴とキャラの色から3案を自動作成"
+                  data-tip-body="音声の明るさ・抑揚・テンポと、立ち絵画像の代表色をブラウザ内で解析し、性格の違う3種類のデザインをすぐに並べます。"
+                  data-tip-points="音声上限：30MB / 90秒以内（WAV / MP3 / M4A等）|立ち絵画像（PNG / JPG / WebP）未設定時は公式デモアバターを補完|透過PNGは背景を除いてキャラ本体から色を抽出"
+                >ⓘ</button>
               </div>
             </div>
 
@@ -100,10 +109,7 @@
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                   <span id="audio-file-label">音声をドロップ（必須）</span>
                 </div>
-                <div class="upload-meta">
-                  WAV / MP3 / M4A 等<br />
-                  推奨15〜60秒・上限90秒 / 30MB
-                </div>
+                <div class="upload-meta">WAV / MP3 / M4A（90秒迄）</div>
               </div>
 
               <!-- 立ち絵・アイコンドロップ枠 -->
@@ -113,30 +119,27 @@
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
                   <span id="image-file-label">立ち絵 / アイコン（任意）</span>
                 </div>
-                <div class="upload-meta">
-                  透過PNG・キャラビジュ画像対応<br />
-                  主要色を自動抽出して配色に連動
-                </div>
+                <div class="upload-meta">透過PNG・イラスト対応</div>
               </div>
 
-              <!-- デモ声×立ち絵 3秒体験パネル -->
+              <!-- 実声×公式アバター 3秒体験パネル -->
               <div class="demo-launch-panel">
                 <div>
-                  <h3>素材がなくても3秒で体験</h3>
-                  <p>合成ボイス（約5秒）と透過立ち絵イラストをブラウザ内で即生成し、動く3案Cover Flowをその場で試せます。</p>
+                  <h3>実声 × 公式アバター体験</h3>
+                  <p>立花律の実声と公式アバターで即体験</p>
                 </div>
                 <button id="btn-demo-launch" type="button" class="btn-magnetic btn-primary">
-                  ▶ デモ声×立ち絵で3秒体験
+                  ▶ サンプルで3秒体験
                 </button>
               </div>
             </div>
 
-            <!-- 動画由来の Radar 解析スキャン -->
+            <!-- 動画由来の Radar スキャン -->
             <div id="radar-banner" class="radar-banner" aria-live="polite">
               <div class="radar-ring" aria-hidden="true"></div>
               <div>
                 <strong id="radar-status-text">声質と立ち絵カラーをローカル解析しています…</strong>
-                <p class="section-desc">エネルギー重心・抑揚ダイナミクス・テンポと透過背景・主要色を測定中</p>
+                <p class="section-desc">声色とキャラ配色を抽出中</p>
               </div>
             </div>
 
@@ -144,7 +147,7 @@
             <div id="analysis-strip" class="analysis-strip is-hidden">
               <span id="analysis-summary-text">声質解析待機中</span>
               <div class="swatch-row" aria-label="抽出されたキャラクターカラー">
-                <span class="upload-meta">抽出色:</span>
+                <span class="upload-meta">抽出色</span>
                 <div id="swatch-container" class="swatch-row"></div>
               </div>
             </div>
@@ -155,13 +158,36 @@
             <div class="section-head">
               <div class="section-title-wrap">
                 <span class="section-step-badge">STEP 2</span>
-                <h2 class="section-title">おすすめ3案 3Dプレビュー（タップで切替・即再生）</h2>
-                <button type="button" class="info-tip-btn" data-tip="左右のカードをタッチ・クリックすると中央へ回転して切り替わります。まずは考えずに直感で好きな1枚を選べます。">ⓘ</button>
+                <h2 class="section-title">おすすめ3案</h2>
+                <button
+                  type="button"
+                  class="info-tip-btn"
+                  aria-label="Cover Flow 操作ガイド"
+                  data-tip-tag="選び方"
+                  data-tip-title="タップで切替、中央タップで再生"
+                  data-tip-body="左右のカードをクリックすると中央に回転して主役になります。まずは感覚で1枚選ぶだけでOKです。"
+                >ⓘ</button>
               </div>
               <div class="coverflow-header-meta">
                 <span id="combo-count-badge" class="combo-count-pill">79,626,240通り</span>
-                <button type="button" class="info-tip-btn" data-tip="波形12種×動き4種×構図8種×枠8種×背景10種×配色54種×書体6種×演出8種＝7,962万6,240通りの独立モジュールの掛け算です。">ⓘ</button>
-                <span id="wcag-contrast-badge" class="signal-chip signal-chip--ok">WCAG AA 4.5:1+ 保証</span>
+                <button
+                  type="button"
+                  class="info-tip-btn"
+                  aria-label="7,962万通りの内訳"
+                  data-tip-tag="8軸デザインエンジン"
+                  data-tip-title="12×4×8×8×10×54×6×8 ＝ 7,962万通り"
+                  data-tip-body="波形12種×動き4種×構図8種×枠8種×背景10種×配色調和54種×書体6種×演出8種の独立モジュールの掛け算です。"
+                  data-tip-points="毎回ゼロから別キャラ向けのカードが生成|下の詳細パネルから1軸ずつ微調整も可能"
+                >ⓘ</button>
+                <span id="wcag-contrast-badge" class="signal-chip signal-chip--ok">WCAG AA 保証</span>
+                <button
+                  type="button"
+                  class="info-tip-btn"
+                  aria-label="文字コントラスト保証の解説"
+                  data-tip-tag="自動可読ガード"
+                  data-tip-title="文字が背景に溶ける事故を自動防止"
+                  data-tip-body="どんなガチャ配色が出ても、背景と文字の明るさ差（コントラスト比）が4.5倍以上になるよう自動補正します。"
+                >ⓘ</button>
               </div>
             </div>
 
@@ -180,10 +206,10 @@
 
               <div class="gacha-action-group">
                 <button id="btn-gacha" type="button" class="btn-magnetic btn-primary">
-                  🎲 7,962万通りから自動生成
+                  🎲 7,962万通りガチャ
                 </button>
                 <button id="btn-reroll-three" type="button" class="btn-magnetic btn-glass btn-sm">
-                  ✨ 3案まとめて引き直す
+                  ✨ 3案引き直す
                 </button>
               </div>
             </div>
@@ -194,29 +220,35 @@
             <div class="section-head">
               <div class="section-title-wrap">
                 <span class="section-step-badge">STEP 3</span>
-                <h2 class="section-title">文字入れ・SNS比率・こだわり8軸カスタム</h2>
-                <button type="button" class="info-tip-btn" data-tip="文字が背景に溶けて読めなくならないよう、自動でコントラスト（明るさの差）を4.5倍以上に保つ安全ガードが働きます。">ⓘ</button>
+                <h2 class="section-title">文字入れ・比率・詳細</h2>
+                <button
+                  type="button"
+                  class="info-tip-btn"
+                  aria-label="編集とSNS比率の解説"
+                  data-tip-tag="カスタマイズ"
+                  data-tip-title="入力内容が中央カードへリアルタイム反映"
+                  data-tip-body="名前・肩書き・セリフと、投稿先SNSに合わせた縦横比（1:1 / 9:16 / 16:9）を選べます。細部は下の8軸パネルで調整可能です。"
+                >ⓘ</button>
               </div>
-              <p class="section-desc">編集内容は中央の Cover Flow 動画へリアルタイム反映されます</p>
             </div>
 
-            <!-- 基本テキスト入力（活動名・肩書き・セリフ1文テロップ） -->
+            <!-- 基本テキスト入力 -->
             <div class="basic-edit-grid">
               <div class="field-group">
-                <label for="inp-artist-name">活動名・キャラクター名</label>
+                <label for="inp-artist-name">活動名・キャラ名</label>
                 <input id="inp-artist-name" class="glass-input" type="text" maxlength="32" value="立花 律" placeholder="例：立花 律" />
               </div>
               <div class="field-group">
-                <label for="inp-role-title">肩書き・ボイスタイプ</label>
+                <label for="inp-role-title">肩書き・声質</label>
                 <input id="inp-role-title" class="glass-input" type="text" maxlength="36" value="声優 / ナレーター" placeholder="例：透明感・朗読ボイス" />
               </div>
               <div class="field-group">
-                <label for="inp-quote-text">セリフ1文テロップ</label>
-                <input id="inp-quote-text" class="glass-input" type="text" maxlength="80" value="「朝の澄んだ空気の中で、声の物語を届けます。」" placeholder="動画に表示する短いセリフ" />
+                <label for="inp-quote-text">セリフテロップ</label>
+                <input id="inp-quote-text" class="glass-input" type="text" maxlength="80" value="「静かに、だが力強く響く音色は、人の心を大海原へと誘う船のよう。」" placeholder="動画に表示する短いセリフ" />
               </div>
             </div>
 
-            <!-- アスペクト比（Spring Segmented）・感度スライダー・画像色連動 -->
+            <!-- アスペクト比・感度スライダー・画像色連動 -->
             <div class="ratio-sensitivity-row">
               <div id="aspect-segmented" class="spring-segmented" role="group" aria-label="出力動画のアスペクト比">
                 <div class="spring-segmented-thumb" aria-hidden="true"></div>
@@ -228,8 +260,15 @@
               <div class="slider-field">
                 <div class="slider-head">
                   <label for="rng-sensitivity">
-                    波形反応の感度
-                    <button type="button" class="info-tip-btn" data-tip="波形の揺れ幅のマイク感度です。ささやき声なら大きめ、張り上げ声なら少し抑えめにすると見やすくなります。">ⓘ</button>
+                    波形感度
+                    <button
+                      type="button"
+                      class="info-tip-btn"
+                      aria-label="波形感度の解説"
+                      data-tip-tag="波形調整"
+                      data-tip-title="波形の振れ幅バランス"
+                      data-tip-body="ささやき声なら大きめ（140〜180%）、張り上げ声なら控えめ（70〜100%）にすると波形が画面に見やすく収まります。"
+                    >ⓘ</button>
                   </label>
                   <span id="rng-sensitivity-val" class="slider-val">115%</span>
                 </div>
@@ -238,17 +277,17 @@
                 </div>
               </div>
 
-              <label class="toggle-switch" title="立ち絵から抽出したメインカラーを配色理論へ自動反映します">
+              <label class="toggle-switch">
                 <input id="chk-use-image-palette" type="checkbox" checked />
-                <span>立ち絵の色に合わせる</span>
+                <span>立ち絵の色連動</span>
               </label>
             </div>
 
             <!-- 折りたたみ式：こだわり8軸カスタムパネル -->
             <details id="axes-custom-details" class="axes-details">
               <summary>
-                <span>こだわり8軸カスタムパネルを開く（79,626,240通りの個別指定）</span>
-                <span class="upload-meta">クリックで開閉</span>
+                <span>8軸カスタムパネル（79,626,240通りの個別指定）</span>
+                <span class="upload-meta">開閉</span>
               </summary>
 
               <div class="axes-grid">
@@ -265,23 +304,23 @@
                   <select id="sel-layout" class="glass-select"></select>
                 </div>
                 <div class="field-group">
-                  <label for="sel-frame">4. 立ち絵・アイコン枠（8種）</label>
+                  <label for="sel-frame">4. 立ち絵枠（8種）</label>
                   <select id="sel-frame" class="glass-select"></select>
                 </div>
                 <div class="field-group">
-                  <label for="sel-background">5. 背景ジェネレーター（10種）</label>
+                  <label for="sel-background">5. 背景（10種）</label>
                   <select id="sel-background" class="glass-select"></select>
                 </div>
                 <div class="field-group">
-                  <label for="sel-palette">6. 配色調和（9基調×6理論＝54種）</label>
+                  <label for="sel-palette">6. 配色調和（54種）</label>
                   <select id="sel-palette" class="glass-select"></select>
                 </div>
                 <div class="field-group">
-                  <label for="sel-font">7. フォント雰囲気（6種）</label>
+                  <label for="sel-font">7. 書体（6種）</label>
                   <select id="sel-font" class="glass-select"></select>
                 </div>
                 <div class="field-group">
-                  <label for="sel-overlay">8. 演出オーバーレイ（8種）</label>
+                  <label for="sel-overlay">8. 演出（8種）</label>
                   <select id="sel-overlay" class="glass-select"></select>
                 </div>
               </div>
@@ -290,14 +329,21 @@
             <!-- スタイル DNA コード共有バー -->
             <div class="dna-share-bar">
               <div class="section-title-wrap">
-                <strong>スタイルDNAコード</strong>
-                <button type="button" class="info-tip-btn" data-tip="いま選ばれている8軸のデザイン設計図を短い1本の『DNA文字列』に圧縮したものです。仲間にURLごと送ると同じデザインを1クリックで再現できます。">ⓘ</button>
+                <strong>DNAコード</strong>
+                <button
+                  type="button"
+                  class="info-tip-btn"
+                  aria-label="スタイルDNAコードの解説"
+                  data-tip-tag="設計図の共有"
+                  data-tip-title="8軸の組み合わせを1行文字列で再現"
+                  data-tip-body="いま選んでいるデザイン設定を短いコードに圧縮しています。共有URLを送ると別の端末でも同じデザインを1クリックで復元できます。"
+                >ⓘ</button>
               </div>
               <div class="dna-input-wrap">
                 <input id="inp-dna-code" class="glass-input dna-input" type="text" aria-label="スタイルDNAコード" placeholder="VWC-XXXXXX-XXXX-XX" />
                 <button id="btn-apply-dna" type="button" class="btn-magnetic btn-glass btn-sm">読込</button>
-                <button id="btn-copy-dna" type="button" class="btn-magnetic btn-glass btn-sm">コードコピー</button>
-                <button id="btn-copy-dna-url" type="button" class="btn-magnetic btn-glass btn-sm">共有URLコピー</button>
+                <button id="btn-copy-dna" type="button" class="btn-magnetic btn-glass btn-sm">コピー</button>
+                <button id="btn-copy-dna-url" type="button" class="btn-magnetic btn-glass btn-sm">共有URL</button>
               </div>
             </div>
           </section>
@@ -308,14 +354,23 @@
               <div>
                 <div class="section-title-wrap">
                   <span class="section-step-badge">STEP 4</span>
-                  <h2 class="section-title">X / Threads 投稿用 MP4 を書き出す</h2>
-                  <button type="button" class="info-tip-btn" data-tip="サーバーへ送らず、あなたのパソコンやスマホの中だけで映像と音声を合体させてMP4動画ファイルに仕上げます。">ⓘ</button>
+                  <h2 class="section-title">MP4 書き出し</h2>
+                  <span id="compat-status-chip" class="signal-chip signal-chip--ok">エンジン確認中</span>
+                  <button
+                    type="button"
+                    class="info-tip-btn"
+                    aria-label="MP4書き出しと推奨環境の解説"
+                    data-tip-tag="動画エンジン"
+                    data-tip-title="ブラウザ内蔵工場（WebCodecs）でローカル生成"
+                    data-tip-body="サーバーへ送信せず、お使いのパソコン・スマホ内で映像と音声をH.264 + AACのMP4へ合体します。"
+                    data-tip-points="推奨環境：PC Chrome / Edge / 最新 Safari|未対応環境では自動で MediaRecorder 互換出力へ切替"
+                  >ⓘ</button>
                 </div>
-                <p id="export-spec-summary" class="section-desc" style="margin-top:4px;">出力仕様：1080×1080 / 30fps / H.264 + AAC (.mp4)</p>
+                <p id="export-spec-summary" class="section-desc" style="margin-top:4px;">1080×1080 / 30fps / MP4</p>
               </div>
 
               <button id="btn-export-mp4" type="button" class="btn-magnetic btn-primary">
-                🎬 MP4動画を書き出す（ブラウザ完結）
+                🎬 MP4 を書き出す
               </button>
             </div>
 
@@ -337,31 +392,16 @@
             </div>
           </section>
 
-          <!-- Reverb Lab 次の一手導線（FACTS.md 準拠） -->
-          <section class="glass-card">
-            <div class="section-title-wrap">
-              <h2 class="section-title">次のステップ（必要な方だけ）</h2>
+          <!-- 控えめな関連ツール案内（FACTS.md 準拠） -->
+          <footer class="next-strip" aria-label="次のステップ">
+            <span class="next-strip-label">次のステップ（必要な方だけ）</span>
+            <div class="next-strip-links">
+              <a class="next-chip" href="https://charavisu.reverb-lab.com" target="_blank" rel="noopener noreferrer">キャラビジュ <em>台本解析無料</em></a>
+              <a class="next-chip" href="https://voifolio.reverb-lab.com" target="_blank" rel="noopener noreferrer">ぼいフォリオ <em>フリー ¥0〜</em></a>
+              <a class="next-chip" href="https://voilog.reverb-lab.com" target="_blank" rel="noopener noreferrer">ぼいログ <em>基本無料</em></a>
+              <a class="next-chip" href="https://voilab.reverb-lab.com" target="_blank" rel="noopener noreferrer">ぼいラボ <em>永年無料</em></a>
             </div>
-            <p class="section-desc" style="margin-top:4px;">波形動画カードの作成・MP4保存はこのページだけで完結します。</p>
-            <div class="next-steps-grid">
-              <a class="next-link-card" href="https://charavisu.reverb-lab.com" target="_blank" rel="noopener noreferrer">
-                <strong>キャラビジュ（CharaVisu）</strong>
-                <span>立ち絵やキャラ画像をセリフから作る（台本解析無料）</span>
-              </a>
-              <a class="next-link-card" href="https://voifolio.reverb-lab.com" target="_blank" rel="noopener noreferrer">
-                <strong>ぼいフォリオ（VoiFolio）</strong>
-                <span>複数サンプルを「声の名刺」に10分でまとめる（フリー ¥0〜）</span>
-              </a>
-              <a class="next-link-card" href="https://voilog.reverb-lab.com" target="_blank" rel="noopener noreferrer">
-                <strong>ぼいログ（VoiLog）</strong>
-                <span>日々の練習記録や案件スケジュールを続ける（基本無料）</span>
-              </a>
-              <a class="next-link-card" href="https://voilab.reverb-lab.com" target="_blank" rel="noopener noreferrer">
-                <strong>ぼいラボ（VoiLab）</strong>
-                <span>仲間と聴き合い相談できる「あなたのいい声研究所」（永年無料）</span>
-              </a>
-            </div>
-          </section>
+          </footer>
         </div>
       </div>
     </div>
@@ -375,7 +415,7 @@
       <span></span><span></span><span></span><span></span><span></span>
     </div>
 
-    <div id="mini-player-title" class="player-mini-title">デモ声 × 立ち絵プレビュー</div>
+    <div id="mini-player-title" class="player-mini-title">実声 × 公式アバター プレビュー</div>
 
     <span id="player-time" class="player-time">0:00.0 / 0:00.0</span>
 

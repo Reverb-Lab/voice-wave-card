@@ -130,7 +130,7 @@ export const PALETTES = (() => {
 
 /**
  * 軸7：フォント雰囲気（6種）
- * 外部CDN通信ゼロ（connect-src 'none'）を守るため、端末内蔵フォントと安全フォントスタックで構成
+ * 外部CDN通信ゼロ（connect-src 'self'）を守るため、端末内蔵フォントと安全フォントスタックで構成
  */
 export const FONTS = [
   {

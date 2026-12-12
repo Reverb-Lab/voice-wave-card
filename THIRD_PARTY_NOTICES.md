@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-This repository bundles the following third-party open-source software in unmodified built form so the application runs offline with zero external CDN requests (`connect-src 'none'`).
+This repository bundles the following third-party open-source software in unmodified built form so the application runs with zero external CDN requests (`connect-src 'self'`).
 
 ## mp4-muxer (v5.2.2)
 

@@ -20,9 +20,7 @@ import {
 } from "./core/style-engine.js";
 import {
   analyzeAudioChannels,
-  extractDominantColorsFromPixels,
-  generateDemoCharacterCanvas,
-  generateDemoVoice
+  extractDominantColorsFromPixels
 } from "./core/media-analyzer.js";
 import { renderCardFrame } from "./core/card-renderer.js";
 import { checkVideoExportSupport, exportCardVideo } from "./core/video-exporter.js";
@@ -47,7 +45,7 @@ const state = {
   audioName: "",
   sampleRate: 48000,
   audioChannels: null,
-  durationSec: 5.4,
+  durationSec: 13.35,
   audioAnalysis: null,
   imageName: "",
   avatarDrawable: null,
@@ -56,7 +54,7 @@ const state = {
   activeSlot: 0,       // 現在選択中のスロット（0..2）
   artistName: "立花 律",
   roleTitle: "声優 / ナレーター",
-  quoteText: "「朝の澄んだ空気の中で、声の物語を届けます。」",
+  quoteText: "「静かに、だが力強く響く音色は、人の心を大海原へと誘う船のよう。」",
   isPlaying: false,
   playOffsetSec: 0,
   playStartedAtCtx: 0,
@@ -153,20 +151,75 @@ function applyTheme(mode) {
   if (orb) orb.textContent = mode === "dark" ? "☾" : "☀";
 }
 
+let cachedDemoAudio = null;
+let cachedDemoAvatar = null;
+
 /**
- * 画面上部のブラウザ推奨ガイドバーに WebCodecs 対応状況を反映する。
+ * 同梱の立花律スタジオ収録実声（./assets/demo-voice.mp3）を読み込んでデコードする。
+ * 引数なし → 戻り値: Promise<{ sampleRate, channels, durationSec, fileName }>
+ */
+async function loadDemoVoiceAsset() {
+  if (cachedDemoAudio) return cachedDemoAudio;
+  const res = await fetch("./assets/demo-voice.mp3");
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+  const ab = await res.arrayBuffer();
+  const ctx = ensureAudioContext();
+  const decoded = await ctx.decodeAudioData(ab.slice(0));
+  const channels = [];
+  for (let ch = 0; ch < decoded.numberOfChannels; ch += 1) {
+    channels.push(new Float32Array(decoded.getChannelData(ch)));
+  }
+  cachedDemoAudio = {
+    sampleRate: decoded.sampleRate,
+    channels,
+    durationSec: decoded.duration,
+    fileName: "tachibana_narration_sample.mp3"
+  };
+  return cachedDemoAudio;
+}
+
+/**
+ * 同梱の公式透過立花律アバター（./assets/demo-avatar.png）を読み込み、主要カラーも抽出する。
+ * 引数なし → 戻り値: Promise<{ img, imageColors, fileName }>
+ */
+async function loadDemoAvatarAsset() {
+  if (cachedDemoAvatar) return cachedDemoAvatar;
+  const img = await loadImageElement("./assets/demo-avatar.png");
+  const sampleSize = 180;
+  const tempCanvas = document.createElement("canvas");
+  tempCanvas.width = sampleSize;
+  tempCanvas.height = sampleSize;
+  const tCtx = tempCanvas.getContext("2d");
+  tCtx.clearRect(0, 0, sampleSize, sampleSize);
+  const scale = Math.min(sampleSize / img.naturalWidth, sampleSize / img.naturalHeight);
+  const dw = img.naturalWidth * scale;
+  const dh = img.naturalHeight * scale;
+  tCtx.drawImage(img, (sampleSize - dw) / 2, (sampleSize - dh) / 2, dw, dh);
+  const pxData = tCtx.getImageData(0, 0, sampleSize, sampleSize);
+  const imageColors = extractDominantColorsFromPixels(pxData.data, sampleSize, sampleSize);
+  cachedDemoAvatar = {
+    img,
+    imageColors,
+    fileName: "ritsu_official_avatar.png"
+  };
+  return cachedDemoAvatar;
+}
+
+/**
+ * Step 4 横の動画エンジン対応状況チップ（WebCodecs / MediaRecorder）を更新する。
  */
 async function refreshBrowserCompatBanner() {
-  const banner = document.getElementById("compat-banner");
-  const text = document.getElementById("compat-status-text");
-  if (!banner || !text) return;
+  const chip = document.getElementById("compat-status-chip");
+  if (!chip) return;
 
   const activeCfg = getActiveConfig();
   const dims = ASPECT_RATIOS[activeCfg?.aspectRatio || "1:1"];
   const probe = await checkVideoExportSupport(dims.width, dims.height);
 
-  text.textContent = ` — 検出結果: ${probe.modeLabel}`;
-  banner.classList.toggle("compat-banner--warn", !probe.supported);
+  chip.textContent = probe.supported ? "WebCodecs 対応" : "互換出力モード";
+  chip.className = `signal-chip ${probe.supported ? "signal-chip--ok" : "signal-chip--warn"}`;
 }
 
 /**
@@ -289,12 +342,12 @@ async function handleAudioFile(file) {
     state.durationSec = decoded.duration;
     state.playOffsetSec = 0;
 
-    // 立ち絵が未アップロードの場合でも、そのまま綺麗なアバターで動き出せるようデモ立ち絵を用意する
+    // 立ち絵が未アップロードの場合は公式リアルアバターをデフォルト補完する
     if (!state.avatarDrawable) {
-      const demoChar = generateDemoCharacterCanvas(560, 560);
-      state.avatarDrawable = demoChar.canvas;
-      state.imageColors = demoChar.imageColors;
-      state.imageName = "自動アバター";
+      const demoAvatar = await loadDemoAvatarAsset();
+      state.avatarDrawable = demoAvatar.img;
+      state.imageColors = demoAvatar.imageColors;
+      state.imageName = demoAvatar.fileName;
     }
 
     const audioLabel = document.getElementById("audio-file-label");
@@ -348,13 +401,13 @@ async function handleImageFile(file) {
     const imgLabel = document.getElementById("image-file-label");
     if (imgLabel) imgLabel.textContent = state.imageName;
 
-    // まだ音声が入っていない場合は、デモ音声を仮セットして即 Cover Flow を出せるようにする
+    // まだ音声が入っていない場合は、同梱の実声サンプルを仮セットして即 Cover Flow を出せるようにする
     if (!state.audioChannels) {
-      const demoVoice = generateDemoVoice(48000);
+      const demoVoice = await loadDemoVoiceAsset();
       state.audioChannels = demoVoice.channels;
       state.sampleRate = demoVoice.sampleRate;
-      state.durationSec = demoVoice.channels[0].length / demoVoice.sampleRate;
-      state.audioName = "デモ音声（立ち絵プレビュー中）";
+      state.durationSec = demoVoice.durationSec;
+      state.audioName = demoVoice.fileName;
     }
 
     buildRecommendationsAndReveal();
@@ -369,33 +422,45 @@ async function handleImageFile(file) {
 }
 
 /**
- * 1クリック「デモ声×立ち絵で3秒体験」（?demo=1 でも自動起動）を実行する。
+ * 1クリック「実声×公式アバター 3秒体験」（?demo=1 でも自動起動）を実行する。
+ * 同梱の立花律実声（./assets/demo-voice.mp3）と公式透過アバター（./assets/demo-avatar.png）を読み込む。
  */
-function loadDemoExperience(withToast = true, dnaOverride = null) {
+async function loadDemoExperience(withToast = true, dnaOverride = null) {
   stopPlayback();
-  const demoVoice = generateDemoVoice(48000);
-  const demoChar = generateDemoCharacterCanvas(560, 560);
-
-  state.audioName = demoVoice.fileName;
-  state.sampleRate = demoVoice.sampleRate;
-  state.audioChannels = demoVoice.channels;
-  state.durationSec = demoVoice.channels[0].length / demoVoice.sampleRate;
-  state.playOffsetSec = 0;
-
-  state.avatarDrawable = demoChar.canvas;
-  state.imageColors = demoChar.imageColors;
-  state.imageName = demoChar.fileName;
-
-  const audioLabel = document.getElementById("audio-file-label");
-  if (audioLabel) audioLabel.textContent = "デモ合成ボイス (5.4秒)";
-  const imageLabel = document.getElementById("image-file-label");
-  if (imageLabel) imageLabel.textContent = "デモ透過立ち絵 (PNG相当)";
-
-  buildRecommendationsAndReveal(dnaOverride);
-  toggleRadarScan(false);
-
   if (withToast) {
-    showToast("デモ声×立ち絵からおすすめ3案を生成しました！");
+    toggleRadarScan(true, "実声と公式アバターを読み込んで解析中…");
+  }
+
+  try {
+    const [demoVoice, demoAvatar] = await Promise.all([
+      loadDemoVoiceAsset(),
+      loadDemoAvatarAsset()
+    ]);
+
+    state.audioName = demoVoice.fileName;
+    state.sampleRate = demoVoice.sampleRate;
+    state.audioChannels = demoVoice.channels;
+    state.durationSec = demoVoice.durationSec;
+    state.playOffsetSec = 0;
+
+    state.avatarDrawable = demoAvatar.img;
+    state.imageColors = demoAvatar.imageColors;
+    state.imageName = demoAvatar.fileName;
+
+    const audioLabel = document.getElementById("audio-file-label");
+    if (audioLabel) audioLabel.textContent = `公式実声 (${demoVoice.durationSec.toFixed(1)}秒)`;
+    const imageLabel = document.getElementById("image-file-label");
+    if (imageLabel) imageLabel.textContent = "立花律 公式アバター (透過PNG)";
+
+    buildRecommendationsAndReveal(dnaOverride);
+    toggleRadarScan(false);
+
+    if (withToast) {
+      showToast("実声×公式アバターからおすすめ3案を生成しました");
+    }
+  } catch {
+    toggleRadarScan(false);
+    showToast("サンプル素材の読込に失敗しました。ローカルサーバ経由で開くか音声をドロップしてください");
   }
 }
 

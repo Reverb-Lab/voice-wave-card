@@ -225,4 +225,20 @@ test("セキュリティ制約：XSS危険API（innerHTML / outerHTML / eval）�
     const content = fs.readFileSync(filePath, "utf8");
     assert.equal(forbiddenRe.test(content), false, `禁止されたDOM/eval記述が見つかりました: ${filePath}`);
   }
+
+  const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  assert.ok(html.includes("connect-src 'self'"), "CSP connect-src 'self' が設定されていません");
+});
+
+test("実声デモ音源と公式透過アバター素材が同梱され有効である", () => {
+  const rootDir = path.resolve(import.meta.dirname, "..");
+  const mp3Path = path.join(rootDir, "assets/demo-voice.mp3");
+  const avatarPath = path.join(rootDir, "assets/demo-avatar.png");
+  assert.ok(fs.existsSync(mp3Path), "assets/demo-voice.mp3 が見つかりません");
+  assert.ok(fs.statSync(mp3Path).size > 100_000, "demo-voice.mp3 が小さすぎます");
+  assert.ok(fs.existsSync(avatarPath), "assets/demo-avatar.png が見つかりません");
+  assert.ok(fs.statSync(avatarPath).size > 50_000, "demo-avatar.png が小さすぎます");
+  // PNG シグネチャ確認 (89 50 4E 47)
+  const pngHead = fs.readFileSync(avatarPath).subarray(0, 4);
+  assert.deepEqual(Array.from(pngHead), [0x89, 0x50, 0x4e, 0x47], "PNGマジックバイト不一致");
 });
