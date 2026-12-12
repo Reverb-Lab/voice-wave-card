@@ -227,6 +227,7 @@ test("セキュリティ制約：XSS危険API（innerHTML / outerHTML / eval）�
   }
 
   const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  assert.ok(html.includes("ぼいカード"), "日本語タイトル ぼいカード がありません");
   assert.ok(html.includes("connect-src 'self'"), "CSP connect-src 'self' が設定されていません");
 });
 
