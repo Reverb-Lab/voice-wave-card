@@ -227,8 +227,47 @@ test("セキュリティ制約：XSS危険API（innerHTML / outerHTML / eval）�
   }
 
   const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(rootDir, "css/interactions.css"), "utf8");
+  const readme = fs.readFileSync(path.join(rootDir, "README.md"), "utf8");
+  const unifiedNotice = "録音データや音声は外部送信されないので安心して使えます。";
+
   assert.ok(html.includes("ぼいカード"), "日本語タイトル ぼいカード がありません");
   assert.ok(html.includes("connect-src 'self'"), "CSP connect-src 'self' が設定されていません");
+
+  // CSP の許可ドメインをホワイトリストで厳密検証する（訪問者数計測用の Cloudflare Web Analytics のみ許可）
+  const cspMatch = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/);
+  assert.ok(cspMatch, "Content-Security-Policy の meta タグが見つかりません");
+  const directives = new Map(
+    cspMatch[1]
+      .split(";")
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((part) => {
+        const [name, ...values] = part.split(/\s+/);
+        return [name, values];
+      })
+  );
+  assert.deepEqual(directives.get("default-src"), ["'self'"], "default-src が 'self' のみになっていません");
+  assert.deepEqual(
+    directives.get("script-src"),
+    ["'self'", "https://static.cloudflareinsights.com"],
+    "script-src に許可外ドメインが含まれています"
+  );
+  assert.deepEqual(
+    directives.get("connect-src"),
+    ["'self'", "https://cloudflareinsights.com"],
+    "connect-src に許可外ドメインが含まれています"
+  );
+  assert.deepEqual(directives.get("object-src"), ["'none'"], "object-src が 'none' になっていません");
+  assert.deepEqual(directives.get("base-uri"), ["'self'"], "base-uri が 'self' になっていません");
+  assert.deepEqual(directives.get("form-action"), ["'none'"], "form-action が 'none' になっていません");
+
+  // 統一表記と360px幅対応クラスの存在を確認し、旧表記の混在を防ぐ
+  assert.ok(html.includes(unifiedNotice), "index.html に統一プライバシー表記がありません");
+  assert.ok(readme.includes(unifiedNotice), "README.md に統一プライバシー表記がありません");
+  assert.equal(html.includes("外部送信ゼロ"), false, "index.html に旧表記『外部送信ゼロ』が残っています");
+  assert.equal(html.includes("外部通信ゼロ"), false, "index.html に旧表記『外部通信ゼロ』が残っています");
+  assert.ok(css.includes(".privacy-pill-text"), "CSS に .privacy-pill-text の折り返し調整がありません");
 });
 
 test("実声デモ音源と公式透過アバター素材が同梱され有効である", () => {
